@@ -1,7 +1,11 @@
 import requests
 
 GAMMA_API = "https://gamma-api.polymarket.com"
-POLYGON_RPC = "https://polygon-rpc.com"
+POLYGON_RPCS = [
+    "https://polygon.drpc.org",
+    "https://polygon-bor-rpc.publicnode.com",
+    "https://rpc-polygon.blockmachine.io",
+]
 
 # Function selector for Gnosis Safe: getOwners()
 GET_OWNERS_SELECTOR = "0xa0e67e2b"
@@ -9,9 +13,20 @@ GET_OWNERS_SELECTOR = "0xa0e67e2b"
 
 def rpc_call(method: str, params: list) -> str:
     payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    resp = requests.post(POLYGON_RPC, json=payload, timeout=10)
-    resp.raise_for_status()
-    return resp.json().get("result", "0x")
+    last_error = None
+    for url in POLYGON_RPCS:
+        try:
+            resp = requests.post(url, json=payload, timeout=10)
+            resp.raise_for_status()
+            data = resp.json()
+            if "error" in data:
+                last_error = RuntimeError(f"{url}: {data['error']}")
+                continue
+            return data.get("result", "0x")
+        except Exception as e:
+            last_error = e
+            continue
+    raise RuntimeError(f"All Polygon RPC endpoints failed. Last error: {last_error}")
 
 
 def is_contract(address: str) -> bool:
@@ -92,19 +107,34 @@ def resolve_full_wallet_info(address: str) -> dict:
 
 
 if __name__ == "__main__":
-    addr = input("Enter any Polymarket address: ").strip()
-    info = resolve_full_wallet_info(addr)
+    print("Polymarket Proxy Resolver (type 'q' or press Ctrl+C to exit)")
+    while True:
+        try:
+            addr = input("\nEnter any Polymarket address: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting.")
+            break
 
-    print("\n--- Resolution Result ---")
-    print(f"Input Address   : {info['input']}")
-    print(f"Profile Name    : {info['profile_name'] or 'Not found'}")
-    print(f"Proxy Wallet    : {info['proxy_wallet']}")
-    print(f"Is Contract?    : {info['is_proxy_contract']}")
+        if addr.lower() in {"q", "quit", "exit"}:
+            print("Exiting.")
+            break
 
-    if info["owner_eoas"]:
-        print(f"Connected EOA(s): {', '.join(info['owner_eoas'])}")
-    else:
-        print(
-            "Connected EOA(s): Not exposed via getOwners() "
-            "(likely a Magic/email/Deposit proxy wallet — check Polygonscan)"
-        )
+        if not (addr.startswith("0x") and len(addr) == 42):
+            print("Invalid address format. Expected 0x followed by 40 hex characters.")
+            continue
+
+        info = resolve_full_wallet_info(addr)
+
+        print("\n--- Resolution Result ---")
+        print(f"Input Address   : {info['input']}")
+        print(f"Profile Name    : {info['profile_name'] or 'Not found'}")
+        print(f"Proxy Wallet    : {info['proxy_wallet']}")
+        print(f"Is Contract?    : {info['is_proxy_contract']}")
+
+        if info["owner_eoas"]:
+            print(f"Connected EOA(s): {', '.join(info['owner_eoas'])}")
+        else:
+            print(
+                "Connected EOA(s): Not exposed via getOwners() "
+                "(likely a Magic/email/Deposit proxy wallet — check Polygonscan)"
+            )
