@@ -10,4 +10,7 @@ wheels/
 .venv
 .environments
 .env 
+.db*
+wallets.db
 
+*.db
