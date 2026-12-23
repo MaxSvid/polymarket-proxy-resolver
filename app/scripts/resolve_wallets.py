@@ -106,7 +106,25 @@ def resolve_full_wallet_info(address: str) -> dict:
     return result
 
 
-if __name__ == "__main__":
+def print_resolution(address: str) -> None:
+    info = resolve_full_wallet_info(address)
+
+    print("\n--- Resolution Result ---")
+    print(f"Input Address   : {info['input']}")
+    print(f"Profile Name    : {info['profile_name'] or 'Not found'}")
+    print(f"Proxy Wallet    : {info['proxy_wallet']}")
+    print(f"Is Contract?    : {info['is_proxy_contract']}")
+
+    if info["owner_eoas"]:
+        print(f"Connected EOA(s): {', '.join(info['owner_eoas'])}")
+    else:
+        print(
+            "Connected EOA(s): Not exposed via getOwners() "
+            "(likely a Magic/email/Deposit proxy wallet — check Polygonscan)"
+        )
+
+
+def main() -> None:
     print("Polymarket Proxy Resolver (type 'q' or press Ctrl+C to exit)")
     while True:
         try:
@@ -123,18 +141,8 @@ if __name__ == "__main__":
             print("Invalid address format. Expected 0x followed by 40 hex characters.")
             continue
 
-        info = resolve_full_wallet_info(addr)
+        print_resolution(addr)
 
-        print("\n--- Resolution Result ---")
-        print(f"Input Address   : {info['input']}")
-        print(f"Profile Name    : {info['profile_name'] or 'Not found'}")
-        print(f"Proxy Wallet    : {info['proxy_wallet']}")
-        print(f"Is Contract?    : {info['is_proxy_contract']}")
 
-        if info["owner_eoas"]:
-            print(f"Connected EOA(s): {', '.join(info['owner_eoas'])}")
-        else:
-            print(
-                "Connected EOA(s): Not exposed via getOwners() "
-                "(likely a Magic/email/Deposit proxy wallet — check Polygonscan)"
-            )
+if __name__ == "__main__":
+    main()

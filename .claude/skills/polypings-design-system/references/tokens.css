@@ -1,0 +1,99 @@
+/* PolyPings design tokens — single source of truth for colour, type, spacing, radius, shadow.
+   Use these names everywhere. Never hard-code a hex value in a component.
+
+   Two ways to use this file:
+   1. Plain CSS / Bulma / any framework: import it and use var(--pp-*).
+   2. Tailwind v4: the @theme block below turns every token into a utility
+      (bg-brand, text-ink, rounded-card, font-display, ...). */
+
+:root {
+  /* Brand */
+  --pp-brand: #1652F0;        /* Poly Blue: primary buttons, links, active states */
+  --pp-brand-hover: #0E3BB8;
+  --pp-brand-soft: #E3ECFF;   /* tinted pills, selected backgrounds */
+  --pp-signal: #4C8DFF;       /* Signal Blue: secondary, info, second tone of the mark */
+  --pp-signal-light: #9CBCFF; /* mark second tone on dark */
+  --pp-link-dark: #7AA7FF;    /* links and "pings" wordmark on dark */
+
+  /* Meaning colours: only for YES/NO, buy/sell, success/error. Never decoration. */
+  --pp-yes: #16C784;          /* Ping Green — always dark text on it */
+  --pp-no: #EF4444;           /* Alert Red — always dark text on it */
+
+  /* Neutrals */
+  --pp-ink: #0B1220;          /* text on light, dark section background */
+  --pp-ink-2: #141C2E;        /* raised surface on dark */
+  --pp-line-dark: #2A3654;    /* borders on dark */
+  --pp-text: #2D3748;         /* secondary body text */
+  --pp-muted: #4A5568;        /* paragraphs, descriptions (passes 4.5:1 on white) */
+  --pp-subtle: #6B7280;       /* labels, timestamps (passes on white only) */
+  --pp-on-dark: #DCE4F5;      /* body text on ink */
+  --pp-on-dark-muted: #B8C3D6;/* paragraphs on ink */
+  --pp-line: #E3E8F2;         /* card borders on light */
+  --pp-line-soft: #EDF1F7;    /* dividers */
+  --pp-mist: #F5F8FF;         /* light tinted background */
+  --pp-surface: #F5F7FB;      /* alternate section background */
+  --pp-chat: #EAF0FA;         /* Telegram chat mock background */
+  --pp-white: #FFFFFF;
+
+  /* Type */
+  --pp-font-display: "Inter Tight", "Inter", system-ui, sans-serif; /* logo, h1-h3 */
+  --pp-font-body: "Inter", system-ui, sans-serif;                   /* everything else */
+  --pp-font-mono: "JetBrains Mono", ui-monospace, monospace;        /* addresses, prices, hashes, code */
+
+  /* Radius */
+  --pp-radius-sm: 6px;    /* tags */
+  --pp-radius-md: 10px;   /* small buttons, inputs inside cards */
+  --pp-radius-lg: 12px;   /* main buttons, inputs */
+  --pp-radius-card: 16px; /* cards */
+  --pp-radius-panel: 22px;/* big panels, chat windows */
+  --pp-radius-hero: 28px; /* closing CTA block */
+
+  /* Shadow (use sparingly: floating cards and chat windows only) */
+  --pp-shadow-card: 0 12px 32px rgba(22, 82, 240, 0.08);
+  --pp-shadow-float: 0 16px 40px rgba(0, 0, 0, 0.35);  /* cards over the dark hero */
+  --pp-shadow-bubble: 0 1px 2px rgba(11, 18, 32, 0.08);
+
+  /* Layout */
+  --pp-container: 1200px;
+  --pp-gutter: 24px;
+  --pp-section-y: 96px;   /* vertical padding of a page section */
+}
+
+/* ---------- Tailwind v4 theme (delete if not using Tailwind) ---------- */
+@theme {
+  --color-brand: #1652F0;
+  --color-brand-hover: #0E3BB8;
+  --color-brand-soft: #E3ECFF;
+  --color-signal: #4C8DFF;
+  --color-signal-light: #9CBCFF;
+  --color-link-dark: #7AA7FF;
+  --color-yes: #16C784;
+  --color-no: #EF4444;
+  --color-ink: #0B1220;
+  --color-ink-2: #141C2E;
+  --color-line-dark: #2A3654;
+  --color-text: #2D3748;
+  --color-muted: #4A5568;
+  --color-subtle: #6B7280;
+  --color-on-dark: #DCE4F5;
+  --color-on-dark-muted: #B8C3D6;
+  --color-line: #E3E8F2;
+  --color-line-soft: #EDF1F7;
+  --color-mist: #F5F8FF;
+  --color-surface: #F5F7FB;
+  --color-chat: #EAF0FA;
+
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-tag: 6px;
+  --radius-btn: 12px;
+  --radius-card: 16px;
+  --radius-panel: 22px;
+  --radius-hero: 28px;
+
+  --shadow-card: 0 12px 32px rgba(22, 82, 240, 0.08);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-bubble: 0 1px 2px rgba(11, 18, 32, 0.08);
+}

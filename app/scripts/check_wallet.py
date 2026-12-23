@@ -95,7 +95,13 @@ def get_positions(proxy_wallet: str, status: str = "OPEN", limit: int = 100) -> 
             params["cursor"] = cursor
 
         resp = requests.get(f"{DATA_API}/v2/positions", params=params, timeout=10)
-        resp.raise_for_status()
+        if not resp.ok:
+            try:
+                err_body = resp.json()
+                err_msg = err_body.get("error", resp.text)
+            except ValueError:
+                err_msg = resp.text
+            raise RuntimeError(f"{resp.status_code} {resp.reason}: {err_msg}")
         body = resp.json()
 
         rows = body.get("data", []) if isinstance(body, dict) else body

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="640" height="640">
+  <!-- Template for a new product mark in the PolyPings family.
+       1. Draw the new glyph as TWO flat halves inside the dashed glyph box (x 36-124, y 58-130),
+          split on the centre line x=80: left half #1652F0 (brand), right half = product accent.
+       2. Keep the arcs, ping dot and ground wave exactly as they are.
+       3. Delete the group id="guides" before exporting. -->
+  <g id="guides" fill="none" stroke="#FF3B8D" stroke-width="0.5" stroke-dasharray="2 2">
+    <rect x="0.25" y="0.25" width="159.5" height="159.5"/>
+    <line x1="80" y1="0" x2="80" y2="160"/>
+    <rect x="36" y="58" width="88" height="72"/>
+    <circle cx="80" cy="90" r="60"/>
+    <circle cx="80" cy="90" r="74"/>
+  </g>
+  <!-- Signal arcs: keep -->
+  <path d="M16 53A74 74 0 0 0 16 127M144 53A74 74 0 0 1 144 127" fill="none" stroke="#A9C3FF" stroke-width="7" stroke-linecap="round"/>
+  <path d="M28 60A60 60 0 0 0 28 120M132 60A60 60 0 0 1 132 120" fill="none" stroke="#16C784" stroke-width="7" stroke-linecap="round"/>
+  <!-- Glyph: REPLACE these two halves with the new product's object -->
+  <g id="glyph" transform="translate(20 30)">
+    <path id="glyph-left" d="M60 50C56 40 40 36 16 28C18 46 32 58 50 62C54 64 56 70 56 78L52 100L60 100Z" fill="#1652F0"/>
+    <path id="glyph-right" d="M60 50C64 40 80 36 104 28C102 46 88 58 70 62C66 64 64 70 64 78L68 100L60 100Z" fill="#4C8DFF"/>
+  </g>
+  <!-- Ground wave: keep (colour = product accent) -->
+  <path d="M56 140c6-5 10-5 16 0s10 5 16 0 10-5 16 0" fill="none" stroke="#4C8DFF" stroke-width="5" stroke-linecap="round"/>
+  <!-- Ping dot: keep -->
+  <circle cx="80" cy="46" r="7" fill="#16C784"/>
+</svg>

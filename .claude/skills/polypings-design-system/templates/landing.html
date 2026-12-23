@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyPings: the whale alert bot for Polymarket</title>
+<meta name="description" content="Follow any Polymarket wallet and get every trade in Telegram seconds after it fills. Free for up to 8 wallets.">
+<!-- Favicons: copy assets/favicon/* to the site root -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#1652F0">
+<meta property="og:title" content="PolyPings: the whale alert bot for Polymarket">
+<meta property="og:description" content="Real-time alerts when any Polymarket wallet trades.">
+<meta property="og:image" content="https://[DOMAIN]/polypings-og-image-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Prototype setup: Tailwind v4 browser build + Alpine. In production use the Tailwind CLI/Vite plugin with references/tokens.css. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+<style type="text/tailwindcss">
+@theme {
+  --color-brand: #1652F0; --color-brand-hover: #0E3BB8; --color-brand-soft: #E3ECFF;
+  --color-signal: #4C8DFF; --color-signal-light: #9CBCFF; --color-link-dark: #7AA7FF;
+  --color-yes: #16C784; --color-no: #EF4444;
+  --color-ink: #0B1220; --color-ink-2: #141C2E; --color-line-dark: #2A3654;
+  --color-text: #2D3748; --color-muted: #4A5568; --color-subtle: #6B7280;
+  --color-on-dark: #DCE4F5; --color-on-dark-muted: #B8C3D6;
+  --color-line: #E3E8F2; --color-line-soft: #EDF1F7; --color-mist: #F5F8FF; --color-surface: #F5F7FB; --color-chat: #EAF0FA;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-tag: 6px; --radius-btn: 12px; --radius-card: 16px; --radius-panel: 22px; --radius-hero: 28px;
+  --shadow-card: 0 12px 32px rgba(22, 82, 240, 0.08);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-bubble: 0 1px 2px rgba(11, 18, 32, 0.08);
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[x-cloak] { display: none !important; }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+
+<!-- NAV -->
+<header class="border-b border-[#1C2640] bg-ink">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <a href="#top" class="flex items-center gap-2.5" aria-label="PolyPings home">
+      <svg viewBox="0 0 160 160" class="size-[42px]" aria-hidden="true"><path d="M28 60A60 60 0 0 0 28 120M132 60A60 60 0 0 1 132 120" fill="none" stroke="#16C784" stroke-width="9" stroke-linecap="round"/><g transform="translate(20 30)"><path d="M60 50C56 40 40 36 16 28C18 46 32 58 50 62C54 64 56 70 56 78L52 100L60 100Z" fill="#4C8DFF"/><path d="M60 50C64 40 80 36 104 28C102 46 88 58 70 62C66 64 64 70 64 78L68 100L60 100Z" fill="#9CBCFF"/></g><circle cx="80" cy="46" r="9" fill="#16C784"/></svg>
+      <span class="font-display text-[25px] font-bold tracking-[-0.035em] text-white">poly<span class="text-link-dark">pings</span></span>
+    </a>
+    <nav aria-label="Main" class="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <a href="#features" class="text-[15px] font-medium text-on-dark hover:text-white">Features</a>
+      <a href="#tutorials" class="text-[15px] font-medium text-on-dark hover:text-white">Tutorials</a>
+      <a href="#faq" class="text-[15px] font-medium text-on-dark hover:text-white">FAQ</a>
+      <a href="https://t.me/[BOT_USERNAME]" class="rounded-[10px] bg-brand px-[18px] py-3 text-[15px] font-semibold text-white hover:bg-brand-hover">Add to Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="top" class="overflow-hidden bg-ink text-white">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-6 pb-[104px] pt-24">
+    <div class="flex min-w-0 flex-[1_1_480px] flex-col gap-[26px]">
+      <a href="#tutorials" class="inline-flex items-center gap-2.5 self-start rounded-full border border-line-dark bg-ink-2 py-1.5 pl-1.5 pr-3.5 text-sm text-on-dark">
+        <span class="rounded-full bg-yes px-2 py-0.5 text-xs font-bold text-ink">New</span>Wallet tracer: proxy vs signer
+      </a>
+      <h1 class="font-display text-[44px] font-bold leading-[1.02] tracking-[-0.04em] md:text-[68px]">The whale alert bot for Polymarket</h1>
+      <p class="max-w-[520px] text-[19px] leading-[1.55] text-on-dark-muted">Follow any wallet and get every trade in Telegram seconds after it fills. No sign-up, no wallet connection.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://t.me/[BOT_USERNAME]" class="rounded-btn bg-brand px-[26px] py-4 text-[17px] font-semibold text-white hover:bg-brand-hover">Add to Telegram</a>
+        <a href="#features" class="rounded-btn border border-[#3A4766] px-6 py-[15px] text-[17px] font-semibold text-white hover:border-on-dark">See features</a>
+      </div>
+    </div>
+    <div class="relative h-[440px] min-w-0 flex-[1_1_420px]" aria-hidden="true">
+      <svg viewBox="0 0 160 160" class="absolute left-1/2 top-1/2 -ml-[150px] -mt-[170px] size-[300px]"><path d="M16 53A74 74 0 0 0 16 127M144 53A74 74 0 0 1 144 127" fill="none" stroke="#33508F" stroke-width="6" stroke-linecap="round"/><path d="M28 60A60 60 0 0 0 28 120M132 60A60 60 0 0 1 132 120" fill="none" stroke="#16C784" stroke-width="6" stroke-linecap="round"/><g transform="translate(20 30)"><path d="M60 50C56 40 40 36 16 28C18 46 32 58 50 62C54 64 56 70 56 78L52 100L60 100Z" fill="#4C8DFF"/><path d="M60 50C64 40 80 36 104 28C102 46 88 58 70 62C66 64 64 70 64 78L68 100L60 100Z" fill="#9CBCFF"/></g><path d="M56 140c6-5 10-5 16 0s10 5 16 0 10-5 16 0" fill="none" stroke="#4C8DFF" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="46" r="6" fill="#16C784"/></svg>
+      <div class="absolute left-0 top-6 flex w-[260px] flex-col gap-2 rounded-[14px] bg-white px-4 py-3.5 text-ink shadow-float">
+        <div class="flex justify-between"><strong class="text-sm">[WALLET LABEL]</strong><span class="text-xs text-subtle">now</span></div>
+        <div class="flex items-center gap-2"><span class="rounded-tag bg-yes px-2 py-0.5 text-xs font-bold">BUY YES</span><span class="text-sm">[MARKET]</span></div>
+      </div>
+      <div class="absolute bottom-7 right-0 flex w-[260px] flex-col gap-2 rounded-[14px] bg-white px-4 py-3.5 text-ink shadow-float">
+        <div class="flex justify-between"><strong class="text-sm">[WALLET LABEL]</strong><span class="text-xs text-subtle">1 min</span></div>
+        <div class="flex items-center gap-2"><span class="rounded-tag bg-no px-2 py-0.5 text-xs font-bold">SELL NO</span><span class="text-sm">[MARKET]</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES: tabs + chat preview -->
+<section id="features" class="bg-surface">
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-24"
+    x-data="{ tab: 0, features: [
+      { t: 'Trade alerts', d: 'Every buy and sell from wallets you follow, the moment it fills.', msgs: [
+        { bot: true, head: 'New trade · [WALLET LABEL]', tag: 'BUY YES', tagClass: 'bg-yes', text: '[MARKET]', mono: '$[AMOUNT] @ [PRICE]¢' },
+        { bot: true, head: 'New trade · [WALLET LABEL]', tag: 'SELL NO', tagClass: 'bg-no', text: '[MARKET]', mono: '$[AMOUNT] @ [PRICE]¢' } ] },
+      { t: 'Track wallets', d: 'Add a wallet with one command and give it a name you’ll recognise.', msgs: [
+        { bot: false, text: '/add 0x[WALLET] Whale #1' },
+        { bot: true, text: 'Now tracking Whale #1.', mono: '[N] of 8 wallets used' } ] },
+      { t: 'Positions overview', d: 'See every open position a tracked wallet holds, on demand.', msgs: [
+        { bot: false, text: '/positions Whale #1' },
+        { bot: true, head: 'Open positions · Whale #1', mono: '[MARKET] · YES · $[VALUE]\n[MARKET] · NO · $[VALUE]' } ] },
+      { t: 'Wallet tracer', d: 'Find the signer address behind a proxy or smart-contract wallet.', msgs: [
+        { bot: false, text: '/trace 0x[PROXY]' },
+        { bot: true, tag: 'Proxy · smart contract', tagClass: 'bg-signal-light', text: 'Controlled by signer:', mono: '0x[SIGNER_EOA]' } ] }
+    ] }">
+    <div class="flex max-w-[640px] flex-col gap-3">
+      <span class="text-sm font-semibold uppercase tracking-[0.08em] text-brand">Features</span>
+      <h2 class="font-display text-[36px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[46px]">Everything happens in one chat</h2>
+      <p class="text-lg leading-[1.55] text-muted">Pick a feature to see exactly what you get in Telegram.</p>
+    </div>
+    <div class="flex flex-wrap items-start gap-8">
+      <div role="tablist" aria-label="Features" class="flex min-w-0 flex-[1_1_380px] flex-col gap-2.5">
+        <template x-for="(f, i) in features" :key="i">
+          <button type="button" role="tab" :aria-selected="tab === i" @click="tab = i"
+            class="flex items-start gap-4 rounded-card border px-[22px] py-5 text-left"
+            :class="tab === i ? 'border-brand bg-white' : 'border-line hover:bg-white/60'">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold"
+              :class="tab === i ? 'bg-brand text-white' : 'bg-brand-soft text-brand'" x-text="i + 1"></span>
+            <span class="flex flex-col gap-1">
+              <span class="text-lg font-semibold text-ink" x-text="f.t"></span>
+              <span class="text-[15px] leading-normal text-muted" x-text="f.d"></span>
+            </span>
+          </button>
+        </template>
+      </div>
+      <div class="min-w-0 flex-[1_1_460px] overflow-hidden rounded-panel border border-line bg-white shadow-card">
+        <div class="flex items-center gap-3 border-b border-line-soft px-[18px] py-3.5">
+          <svg viewBox="0 0 160 160" class="size-[38px]" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#1652F0"/><g transform="translate(14 18) scale(1.1)"><path d="M60 50C56 40 40 36 16 28C18 46 32 58 50 62C54 64 56 70 56 78L52 100L60 100Z" fill="#fff"/><path d="M60 50C64 40 80 36 104 28C102 46 88 58 70 62C66 64 64 70 64 78L68 100L60 100Z" fill="#CFDDFF"/></g><circle cx="80" cy="38" r="12" fill="#16C784"/></svg>
+          <div class="flex flex-col"><strong class="text-[15px]">PolyPings</strong><span class="text-[13px] text-subtle">bot</span></div>
+          <span class="ml-auto text-[13px] font-semibold text-brand" x-text="features[tab].t"></span>
+        </div>
+        <div class="flex min-h-[300px] flex-col justify-end gap-2.5 bg-chat px-[18px] py-[22px]" aria-live="polite">
+          <template x-for="(m, j) in features[tab].msgs" :key="tab + '-' + j">
+            <div class="flex" :class="m.bot ? 'justify-start' : 'justify-end'">
+              <div class="flex max-w-[84%] flex-col gap-1.5 rounded-card px-3.5 py-3 shadow-bubble" :class="m.bot ? 'bg-white' : 'bg-[#D6E4FF]'">
+                <strong x-show="m.head" class="text-sm" x-text="m.head"></strong>
+                <span x-show="m.tag" class="self-start rounded-tag px-2 py-0.5 text-xs font-bold text-ink" :class="m.tagClass" x-text="m.tag"></span>
+                <span x-show="m.text" class="whitespace-pre-line text-[15px] leading-[1.45]" x-text="m.text"></span>
+                <span x-show="m.mono" class="whitespace-pre-line font-mono text-[13px] leading-relaxed text-text" x-text="m.mono"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div class="border-t border-line-soft px-[18px] py-3.5 text-sm text-[#8A96B0]" aria-hidden="true">Message</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TUTORIAL: stepper + preview + guide cards -->
+<section id="tutorials">
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-24"
+    x-data="{ step: 0, steps: [
+      { t: 'Open the bot', d: 'Tap Add to Telegram, then press Start. No account needed.', msgs: [
+        { bot: false, text: '/start' }, { bot: true, head: 'Welcome to PolyPings', text: 'Send /add with a Polymarket wallet address to start tracking.' } ] },
+      { t: 'Add a wallet', d: 'Copy an address from a trader’s Polymarket profile and send it with /add.', msgs: [
+        { bot: false, text: '/add 0x[WALLET] Whale #1' }, { bot: true, text: 'Now tracking Whale #1. You’ll get a ping on every trade.' } ] },
+      { t: 'Get pinged', d: 'That’s it. Alerts arrive here the moment the wallet trades.', msgs: [
+        { bot: true, head: 'New trade · Whale #1', tag: 'BUY YES', text: '[MARKET]', mono: '$[AMOUNT] @ [PRICE]¢' } ] }
+    ] }">
+    <div class="flex max-w-[640px] flex-col gap-3">
+      <span class="text-sm font-semibold uppercase tracking-[0.08em] text-brand">Tutorial</span>
+      <h2 class="font-display text-[36px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[46px]">Your first alert in 3 steps</h2>
+    </div>
+    <div class="flex flex-wrap items-stretch gap-8">
+      <ol class="flex min-w-0 flex-[1_1_380px] flex-col gap-1">
+        <template x-for="(s, i) in steps" :key="i">
+          <li class="flex gap-[18px]">
+            <div class="flex flex-col items-center">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full font-bold" :class="i <= step ? 'bg-brand text-white' : 'bg-brand-soft text-brand'" x-text="i + 1"></span>
+              <span class="min-h-5 w-0.5 flex-1" :class="i === steps.length - 1 ? 'bg-transparent' : (i < step ? 'bg-brand' : 'bg-line')"></span>
+            </div>
+            <button type="button" @click="step = i" :aria-pressed="step === i" class="flex flex-1 flex-col gap-1.5 pb-7 pt-1.5 text-left">
+              <span class="text-xl font-semibold" :class="step === i ? 'text-brand' : 'text-ink'" x-text="s.t"></span>
+              <span class="text-base leading-[1.55] text-muted" x-text="s.d"></span>
+            </button>
+          </li>
+        </template>
+        <li class="flex gap-3 pl-[58px]">
+          <button type="button" @click="step = Math.max(0, step - 1)" class="min-h-11 rounded-[10px] border border-[#C9D7FA] bg-white px-[18px] text-[15px] font-semibold text-brand">Back</button>
+          <button type="button" @click="step = step === steps.length - 1 ? 0 : step + 1" class="min-h-11 rounded-[10px] bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-hover" x-text="step === steps.length - 1 ? 'Start over' : 'Next step'"></button>
+        </li>
+      </ol>
+      <div class="flex min-h-[340px] min-w-0 flex-[1_1_460px] flex-col justify-end gap-2.5 rounded-panel bg-chat px-[18px] py-[22px]" aria-live="polite">
+        <span class="mb-auto self-center rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-muted">Step <span x-text="step + 1"></span> of <span x-text="steps.length"></span></span>
+        <template x-for="(m, j) in steps[step].msgs" :key="step + '-' + j">
+          <div class="flex" :class="m.bot ? 'justify-start' : 'justify-end'">
+            <div class="flex max-w-[84%] flex-col gap-1.5 rounded-card px-3.5 py-3 shadow-bubble" :class="m.bot ? 'bg-white' : 'bg-[#D6E4FF]'">
+              <strong x-show="m.head" class="text-sm" x-text="m.head"></strong>
+              <span x-show="m.tag" class="self-start rounded-tag bg-yes px-2 py-0.5 text-xs font-bold text-ink" x-text="m.tag"></span>
+              <span x-show="m.text" class="text-[15px] leading-[1.45]" x-text="m.text"></span>
+              <span x-show="m.mono" class="font-mono text-[13px] text-text" x-text="m.mono"></span>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+    <div class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+      <a href="/guides/how-to-read-an-alert" class="flex flex-col gap-2.5 rounded-card border border-line p-6 hover:border-brand">
+        <span class="text-[13px] font-semibold text-subtle">Guide · 2 min</span>
+        <span class="text-[19px] font-semibold">How to read an alert</span>
+        <span class="text-[15px] leading-normal text-muted">Side, outcome, size and price: what each line means.</span>
+        <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span>
+      </a>
+      <a href="/guides/proxy-wallet-vs-signer" class="flex flex-col gap-2.5 rounded-card border border-line p-6 hover:border-brand">
+        <span class="text-[13px] font-semibold text-subtle">Guide · 3 min</span>
+        <span class="text-[19px] font-semibold">Proxy wallet vs signer address</span>
+        <span class="text-[15px] leading-normal text-muted">Why the address on Polymarket isn’t the person behind it.</span>
+        <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span>
+      </a>
+      <a href="/guides/finding-wallets-to-follow" class="flex flex-col gap-2.5 rounded-card border border-line p-6 hover:border-brand">
+        <span class="text-[13px] font-semibold text-subtle">Guide · 2 min</span>
+        <span class="text-[19px] font-semibold">Finding wallets worth following</span>
+        <span class="text-[15px] leading-normal text-muted">Where to look on Polymarket and what to check first.</span>
+        <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE POINTS -->
+<section class="bg-surface">
+  <div class="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-8 px-6 py-20">
+    <div class="flex flex-col gap-2.5">
+      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="#1652F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <h3 class="text-xl font-semibold">Read-only, always</h3>
+      <p class="text-base leading-[1.55] text-muted">You paste public addresses. We never ask for keys or a wallet connection.</p>
+    </div>
+    <div class="flex flex-col gap-2.5">
+      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="#1652F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <h3 class="text-xl font-semibold">On-chain speed</h3>
+      <p class="text-base leading-[1.55] text-muted">Alerts come from fills on Polygon, not a slow refresh of the website.</p>
+    </div>
+    <div class="flex flex-col gap-2.5">
+      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="#1652F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      <h3 class="text-xl font-semibold">Free to start</h3>
+      <p class="text-base leading-[1.55] text-muted">Track up to 8 wallets at no cost while we build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="mx-auto flex max-w-[800px] flex-col gap-8 px-6 py-24" x-data="{ open: 0 }">
+    <h2 class="text-center font-display text-[36px] font-bold tracking-[-0.03em] md:text-[40px]">Questions</h2>
+    <div class="flex flex-col border-t border-line">
+      <template x-for="(q, i) in [
+        ['Is PolyPings free?', 'Yes. You can track up to 8 wallets for free while we build. Paid plans will come once every feature is live.'],
+        ['Do I need to connect my wallet?', 'No. PolyPings only reads public on-chain data. You paste addresses; we never ask for keys or signatures.'],
+        ['How fast are the alerts?', 'Alerts come from trade fills on Polygon, so they usually land seconds after the trade.'],
+        ['Is this made by Polymarket?', 'No. PolyPings is an independent tool and is not affiliated with Polymarket.']
+      ]" :key="i">
+        <div class="border-b border-line">
+          <button type="button" @click="open = open === i ? -1 : i" :aria-expanded="open === i" class="flex w-full items-center justify-between gap-4 px-1 py-[22px] text-left text-lg font-semibold">
+            <span x-text="q[0]"></span>
+            <svg class="size-5 shrink-0 transition-transform motion-reduce:transition-none" :class="open === i && 'rotate-45'" viewBox="0 0 24 24" fill="none" stroke="#1652F0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <p x-show="open === i" x-cloak class="px-1 pb-[22px] text-base leading-relaxed text-muted" x-text="q[1]"></p>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING CTA -->
+<section class="px-6 pb-24">
+  <div class="mx-auto flex max-w-[1152px] flex-col items-center gap-[22px] rounded-hero bg-ink px-10 py-16 text-center text-white">
+    <h2 class="font-display text-[36px] font-bold leading-[1.08] tracking-[-0.03em] md:text-5xl">Never miss a whale move again</h2>
+    <p class="text-lg text-on-dark-muted">Free for up to 8 wallets. Set up in under a minute.</p>
+    <a href="https://t.me/[BOT_USERNAME]" class="rounded-btn bg-brand px-7 py-4 text-[17px] font-semibold text-white hover:bg-brand-hover">Add to Telegram</a>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-line-soft">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-6 py-7 text-sm text-muted">
+    <span>© PolyPings. Not affiliated with Polymarket.</span>
+    <span>Alerts are information, not financial advice.</span>
+  </div>
+</footer>
+</body>
+</html>
