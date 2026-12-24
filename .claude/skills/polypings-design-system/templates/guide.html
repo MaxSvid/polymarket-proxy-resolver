@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Title = the question people type into Google, ≤ 60 characters -->
+<title>Polymarket proxy wallet vs signer address | PolyPings</title>
+<meta name="description" content="[≤155 characters: the answer in one sentence + what the guide shows]">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://[DOMAIN]/polypings-og-image-1200x630.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+@theme {
+  --color-brand: #1652F0; --color-brand-hover: #0E3BB8; --color-brand-soft: #E3ECFF; --color-signal: #4C8DFF; --color-link-dark: #7AA7FF;
+  --color-yes: #16C784; --color-no: #EF4444; --color-ink: #0B1220; --color-ink-2: #141C2E; --color-line-dark: #2A3654;
+  --color-text: #2D3748; --color-muted: #4A5568; --color-subtle: #6B7280; --color-on-dark: #DCE4F5; --color-on-dark-muted: #B8C3D6;
+  --color-line: #E3E8F2; --color-line-soft: #EDF1F7; --color-mist: #F5F8FF; --color-surface: #F5F7FB;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif; --font-sans: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-tag: 6px; --radius-btn: 12px; --radius-card: 16px; --radius-panel: 22px;
+}
+/* Long-form article styles: write the guide body as plain HTML (or Markdown rendered to HTML) inside .prose-pp */
+.prose-pp { font-size: 18px; line-height: 1.7; color: var(--color-text); }
+.prose-pp > * + * { margin-top: 1.1em; }
+.prose-pp h2 { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--color-ink); margin-top: 2em; }
+.prose-pp h3 { font-size: 21px; font-weight: 600; color: var(--color-ink); margin-top: 1.6em; }
+.prose-pp a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 3px; }
+.prose-pp ol, .prose-pp ul { padding-left: 1.4em; } .prose-pp ol { list-style: decimal; } .prose-pp ul { list-style: disc; }
+.prose-pp li + li { margin-top: 0.4em; }
+.prose-pp code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-mist); border: 1px solid var(--color-line); border-radius: 6px; padding: 0.1em 0.35em; }
+.prose-pp img { border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+
+<header class="border-b border-[#1C2640] bg-ink">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <a href="/" class="font-display text-[25px] font-bold tracking-[-0.035em] text-white">poly<span class="text-link-dark">pings</span></a>
+    <nav aria-label="Main" class="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <a href="/#features" class="text-[15px] font-medium text-on-dark hover:text-white">Features</a>
+      <a href="/guides/" class="text-[15px] font-medium text-white">Guides</a>
+      <a href="https://t.me/[BOT_USERNAME]?start=guide" class="rounded-[10px] bg-brand px-[18px] py-3 text-[15px] font-semibold text-white hover:bg-brand-hover">Add to Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="bg-mist">
+    <div class="mx-auto flex max-w-[720px] flex-col gap-4 px-6 pb-12 pt-14">
+      <nav aria-label="Breadcrumb" class="text-sm text-muted"><a href="/guides/" class="text-brand hover:underline">Guides</a> <span aria-hidden="true">/</span> Wallets</nav>
+      <h1 class="font-display text-[36px] font-bold leading-[1.1] tracking-[-0.03em] md:text-[46px]">Polymarket proxy wallet vs signer address: what’s the difference?</h1>
+      <p class="text-sm text-subtle">3 min read · Updated [DATE]</p>
+    </div>
+  </div>
+
+  <article class="prose-pp mx-auto max-w-[720px] px-6 py-12">
+    <p><strong>Short answer first.</strong> [Answer the question in 1–2 sentences so the reader gets it even if they stop here.]</p>
+    <h2>[Step or sub-question 1]</h2>
+    <p>[Explain with real examples from the product. Screenshots below each step.]</p>
+    <div class="flex aspect-video items-center justify-center rounded-card border border-line bg-surface text-sm text-subtle">[Screenshot]</div>
+    <h2>[Step or sub-question 2]</h2>
+    <ol>
+      <li>[Numbered steps for anything the reader does.]</li>
+      <li>[Commands in <code>code</code>, e.g. <code>/trace 0x…</code>]</li>
+    </ol>
+    <div class="rounded-card bg-brand-soft p-5 text-base text-ink"><strong>Good to know:</strong> [Warnings or tips in a callout like this.]</div>
+    <h2>[Wrap-up]</h2>
+    <p>[One paragraph + link to the next related guide.]</p>
+  </article>
+
+  <section class="mx-auto max-w-[720px] px-6 pb-16">
+    <div class="flex flex-wrap items-center justify-between gap-5 rounded-panel bg-ink p-8 text-white">
+      <div class="flex flex-col gap-1.5">
+        <h2 class="font-display text-[26px] font-bold tracking-[-0.02em]">Try it now</h2>
+        <p class="text-on-dark-muted">Track your first wallet free in under a minute.</p>
+      </div>
+      <a href="https://t.me/[BOT_USERNAME]?start=guide-proxy" class="rounded-btn bg-brand px-6 py-4 font-semibold hover:bg-brand-hover">Add to Telegram</a>
+    </div>
+  </section>
+
+  <section class="bg-surface">
+    <div class="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-16">
+      <h2 class="font-display text-[28px] font-bold tracking-[-0.02em]">Related guides</h2>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+        <a href="/guides/how-to-read-an-alert" class="flex flex-col gap-2.5 rounded-card border border-line bg-white p-6 hover:border-brand">
+          <span class="text-[13px] font-semibold text-subtle">Guide · 2 min</span><span class="text-[19px] font-semibold">How to read an alert</span>
+          <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span></a>
+        <a href="/guides/finding-wallets-to-follow" class="flex flex-col gap-2.5 rounded-card border border-line bg-white p-6 hover:border-brand">
+          <span class="text-[13px] font-semibold text-subtle">Guide · 2 min</span><span class="text-[19px] font-semibold">Finding wallets worth following</span>
+          <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span></a>
+        <a href="/guides/track-a-polymarket-wallet" class="flex flex-col gap-2.5 rounded-card border border-line bg-white p-6 hover:border-brand">
+          <span class="text-[13px] font-semibold text-subtle">Guide · 2 min</span><span class="text-[19px] font-semibold">Track any Polymarket wallet in Telegram</span>
+          <span class="mt-auto text-[15px] font-semibold text-brand">Keep reading →</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-line-soft">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-6 py-7 text-sm text-muted">
+    <span>© PolyPings. Not affiliated with Polymarket.</span>
+    <span>Alerts are information, not financial advice.</span>
+  </div>
+</footer>
+</body>
+</html>

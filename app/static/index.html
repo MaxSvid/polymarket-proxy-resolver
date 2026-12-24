@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolyPings wallet tools</title>
+  <meta name="description" content="Polymarket wallet tools. Read-only, public data.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* The whole theme lives in this one block (PolyPings light theme). Change colours here only. */
+    :root {
+      --bg: #F5F7FB;          /* page background */
+      --card: #FFFFFF;        /* tool cards, input, result card */
+      --line: #E3E8F2;        /* 1px borders */
+      --text: #0B1220;
+      --text-2: #4A5568;      /* secondary text, labels */
+      --faint: #6B7280;       /* faint text: only on white (placeholder) */
+      --brand: #1652F0;       /* selected tool, Run button */
+      --brand-hover: #0E3BB8;
+      --brand-soft: #E3ECFF;  /* unselected number badge */
+      --on-brand: #FFFFFF;    /* text on brand-blue backgrounds */
+      --green: #16C784;       /* the status dot only (not text: too low contrast) */
+      --error: #B42318;       /* error text (6.1:1 on the page background) */
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.5 "Inter", system-ui, sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 16px 24px; }
+    header { text-align: center; margin-bottom: 32px; }
+    header img { width: 280px; max-width: 100%; height: auto; }
+    .tagline { color: var(--text-2); font-size: 13px; font-weight: 400; margin: 12px 0 0; }
+    .dot { color: var(--green); }
+
+    /* The menu: one real <button> per tool. */
+    .menu { display: grid; gap: 8px; margin-bottom: 24px; }
+    .option {
+      display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; text-align: left;
+      width: 100%; min-height: 44px; padding: 10px 14px;
+      font: inherit; color: var(--text); background: transparent;
+      border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+    }
+    .option:hover { background: var(--card); }
+    .option[aria-pressed="true"] { background: var(--card); border-color: var(--brand); }
+    .option .key {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px; font-weight: 700; font-size: 14px;
+      background: var(--brand-soft); color: var(--brand);
+    }
+    .option[aria-pressed="true"] .key { background: var(--brand); color: var(--on-brand); }
+    .option .name { font-weight: 600; }
+    .option .desc { color: var(--text-2); }
+
+    /* The prompt line: "› Enter wallet address:" + input + Run. */
+    form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    label[for="address"] { flex: 1 0 100%; }
+    label .arrow { color: var(--brand); font-weight: 700; }
+    input {
+      flex: 1 1 260px; min-width: 0; min-height: 44px; padding: 8px 12px;
+      font: 14px "JetBrains Mono", ui-monospace, monospace; color: var(--text); background: var(--card);
+      border: 1px solid var(--line); border-radius: var(--radius);
+    }
+    input::placeholder { color: var(--faint); }
+    input:focus { outline: none; border-color: var(--brand); }
+    button { font: inherit; font-weight: 600; cursor: pointer; border-radius: var(--radius); }
+    button.run {
+      min-height: 44px; min-width: 104px; padding: 8px 20px;
+      color: var(--on-brand); background: var(--brand); border: 1px solid var(--brand);
+    }
+    button.run:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+    button:disabled { opacity: .6; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* The result area: empty until a run finishes, then either an error line or one card. */
+    #result:empty { display: none; }
+    .error { color: var(--error); margin: 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+    }
+    .row { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row:last-child { padding-bottom: 0; }
+    .row .label { color: var(--text-2); font-size: 14px; }
+    .row .value { color: var(--text); font-size: 16px; min-width: 0; }
+    .row .value.plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (min-width: 600px) { .row { grid-template-columns: 160px 1fr; gap: 16px; } }
+
+    /* Addresses are the only monospace text in the card. */
+    .addr-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+    .addr-line + .addr-line { margin-top: 8px; }
+    .addr { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
+    button.copy {
+      min-height: 44px; padding: 4px 14px; font-size: 14px;
+      color: var(--text); background: var(--card); border: 1px solid var(--line);
+    }
+
+    .positions { list-style: none; margin: 0; padding: 0; }
+    .positions li {
+      display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--line);
+    }
+    .positions li:first-child { border-top: 0; padding-top: 0; }
+    .positions .market { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+    .positions .side { flex: 0 0 auto; }
+    .positions .amount { flex: 0 0 auto; min-width: 80px; text-align: right; font-weight: 600; }
+
+    footer { color: var(--text-2); font-size: 12px; text-align: center; margin-top: 32px; }
+    @media (prefers-reduced-motion: no-preference) { .option, input, button { transition: border-color .15s, background .15s; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/static/logo.svg" alt="PolyPings">
+    <h1 class="tagline"><span class="dot" aria-hidden="true">●</span> Polymarket wallet tools · read-only, public data</h1>
+  </header>
+
+  <div class="menu" id="menu" role="group" aria-label="Tools"></div>
+
+  <form id="form" hidden>
+    <label for="address"><span class="arrow" aria-hidden="true">›</span> Enter wallet address:</label>
+    <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" required>
+    <button class="run" type="submit" id="run">Run</button>
+  </form>
+
+  <!-- Empty until a run finishes. Screen readers announce whatever appears here. -->
+  <div id="result" aria-live="polite"></div>
+
+  <footer>Not affiliated with Polymarket. Information only, not financial advice.</footer>
+</main>
+
+<script>
+  const menu = document.getElementById("menu");
+  const form = document.getElementById("form");
+  const input = document.getElementById("address");
+  const runBtn = document.getElementById("run");
+  const result = document.getElementById("result");
+
+  let tools = [];
+  let selected = null;
+  let runId = 0;   // lets us ignore an answer that arrives after the input was emptied
+
+  // Small helper: make an element with a class and text. Text always goes in with
+  // textContent (never innerHTML), so nothing from the APIs can inject HTML.
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- Reading the printed text of each tool ----------
+  // The server returns the text a tool prints. These functions pick the lines we need out of
+  // that text. If you change what a script prints, update its function here.
+  // A parser returns {error: "..."} or {rows: [...]}. A row is one of:
+  //   {label, text}   {label, addresses: [...]}   {label, positions: [{market, side, value}]}
+
+  const NOT_FOUND = "No Polymarket wallet found for this address.";
+
+  // Value after "Label : " on a line of the printed text (label is a regex source), or null.
+  function field(text, label) {
+    const m = text.match(new RegExp("^" + label + "\\s*:\\s*(.*)$", "m"));
+    return m ? m[1].trim() : null;
+  }
+
+  function parseResolve(text) {
+    const proxy = field(text, "Proxy Wallet");
+    if (!proxy) return { error: "Unexpected answer from the server." };
+    const profile = field(text, "Profile Name");
+    const isContract = field(text, "Is Contract\\?");
+    const eoas = field(text, "Connected EOA\\(s\\)") || "";
+    const signers = eoas.startsWith("0x") ? eoas.split(",").map((s) => s.trim()) : [];
+
+    // No profile, not a contract, no owners: there is nothing on Polymarket for this address.
+    if (profile === "Not found" && isContract === "False" && !signers.length) return { error: NOT_FOUND };
+
+    return {
+      rows: [
+        { label: "Proxy wallet", addresses: [proxy] },
+        signers.length
+          ? { label: "Signer (EOA)", addresses: signers }
+          : { label: "Signer (EOA)", text: "Not exposed on-chain. Likely a Magic, email or Deposit wallet." },
+      ],
+    };
+  }
+
+  function parseCheck(text) {
+    // The script prints these two lines (instead of failing) when a data call breaks.
+    for (const label of ["Cash Balance", "Positions"]) {
+      const problem = field(text, label);
+      if (problem && problem.startsWith("Error")) return { error: "Could not load wallet data: " + problem };
+    }
+
+    const profile = field(text, "Profile");
+    const cash = field(text, "Total Cash");
+    if (profile === null || cash === null) return { error: "Unexpected answer from the server." };
+
+    // Each position is "  1. [Outcome] Market" followed by "Shares: .. | Current Value: $..".
+    const lines = text.split("\n");
+    const positions = [];
+    lines.forEach((line, i) => {
+      const m = line.match(/^\s*\d+\.\s+\[(.*?)\]\s*(.*)$/);
+      const v = m && (lines[i + 1] || "").match(/Current Value:\s*(\$[\d,.]+)/);
+      if (v) positions.push({ market: m[2].trim(), side: m[1], value: v[1] });
+    });
+
+    const noProfile = profile.startsWith("Not found");
+    const allTime = parseInt(field(text, "Total Pos\\.") || "0", 10);
+    const cashNumber = parseFloat(cash.replace(/[$,]/g, ""));
+    if (noProfile && cashNumber === 0 && allTime === 0) return { error: NOT_FOUND };
+
+    return {
+      rows: [
+        { label: "Profile name", text: noProfile ? "No Polymarket profile" : profile },
+        { label: "Cash balance", text: cash },
+        positions.length
+          ? { label: "Open positions (" + positions.length + ")", positions }
+          : { label: "Open positions", text: "None" },
+      ],
+    };
+  }
+
+  // One parser per tool slug. A tool without a parser still works: its raw text is shown.
+  const PARSERS = { "resolve-wallet": parseResolve, "check-wallet": parseCheck };
+
+  // ---------- Drawing the result ----------
+
+  function addressLine(address, label) {
+    const line = el("div", "addr-line");
+    line.append(el("span", "addr", address));
+    const copy = el("button", "copy", "Copy");
+    copy.type = "button";
+    copy.setAttribute("aria-label", "Copy " + label.toLowerCase() + " address");
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(address); copy.textContent = "Copied"; }
+      catch { copy.textContent = "Copy failed"; }
+      setTimeout(() => (copy.textContent = "Copy"), 1500);
+    });
+    line.append(copy);
+    return line;
+  }
+
+  function positionList(positions) {
+    const list = el("ul", "positions");
+    for (const p of positions) {
+      const li = el("li");
+      li.append(el("span", "market", p.market), el("span", "side", p.side), el("span", "amount", p.value));
+      list.append(li);
+    }
+    return list;
+  }
+
+  function showError(message) {
+    result.replaceChildren(el("p", "error", message));
+  }
+
+  function showCard(rows) {
+    const card = el("div", "card");
+    for (const r of rows) {
+      const row = el("div", "row");
+      const value = el("div", "value");
+      if (r.addresses) r.addresses.forEach((a) => value.append(addressLine(a, r.label)));
+      else if (r.positions) value.append(positionList(r.positions));
+      else { value.textContent = r.text; value.classList.add("plain"); }
+      row.append(el("div", "label", r.label), value);
+      card.append(row);
+    }
+    result.replaceChildren(card);
+  }
+
+  // ---------- Menu and form ----------
+
+  async function loadTools() {
+    const res = await fetch("/api/tools");
+    tools = await res.json();
+    for (const t of tools) {
+      const b = el("button", "option");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.append(el("span", "key", t.key), el("span", "name", t.name), el("span", "desc", t.description));
+      b.addEventListener("click", () => select(t));
+      menu.append(b);
+    }
+  }
+
+  function select(tool) {
+    selected = tool;
+    [...menu.children].forEach((b, i) => b.setAttribute("aria-pressed", String(tools[i] === tool)));
+    form.hidden = false;
+    input.focus();
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const address = input.value.trim();
+    if (!selected || !address) return;
+
+    const myRun = ++runId;
+    result.replaceChildren();               // running again replaces the old card / error
+    runBtn.disabled = true;
+    runBtn.textContent = "Running…";
+    try {
+      const res = await fetch(`/api/run/${encodeURIComponent(selected.slug)}/${encodeURIComponent(address)}`);
+      const body = await res.json();
+      if (myRun !== runId) return;          // input was emptied while we waited
+      if (!res.ok) return showError(body.detail || "Request failed (" + res.status + ")");
+
+      const parse = PARSERS[selected.slug];
+      if (!parse) return showCard([{ label: selected.name, text: body.output.trim() }]);
+      const parsed = parse(body.output);
+      if (parsed.error) showError(parsed.error); else showCard(parsed.rows);
+    } catch (err) {
+      if (myRun === runId) showError("Could not reach the server: " + err.message);
+    } finally {
+      runBtn.disabled = false;
+      runBtn.textContent = "Run";
+    }
+  });
+
+  // Emptying the input hides the result.
+  input.addEventListener("input", () => {
+    if (!input.value.trim()) { runId++; result.replaceChildren(); }
+  });
+
+  // Keyboard: pressing a tool's number selects it (unless you are typing in the input).
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tool = tools.find((t) => t.key === e.key);
+    if (tool) select(tool);
+  });
+
+  loadTools().catch((err) => showError("Could not load tools: " + err.message));
+</script>
+</body>
+</html>
